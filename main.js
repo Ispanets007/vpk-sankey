@@ -149,7 +149,7 @@ const LINKS = [
   {source:'bryansk',  target:'splav',       value:12},
   {source:'bryansk',  target:'motovilikha', value:5},
   // Китай: прекурсори (layer 0 -> layer 2)
-  {source:'china',    target:'nc',          value:18, conf:'s', sub:'НЦ з КНР', cat:'cel'},
+  {source:'china',    target:'nc',          value:18, conf:'p', sub:'НЦ з КНР', cat:'cel'},
   {source:'oil',      target:'toluene',     value:25, conf:'p', sub:'Нафтопереробка -> Толуол', cat:'ex'},
   {source:'china',    target:'toluene',     value:5,  conf:'l', sub:'Толуол з КНР (доп.)', cat:'ex'},
   // Авангард: підривники -> збирачі всіх типів
@@ -386,12 +386,11 @@ function isSanctioned(d) {
 // 'p' proven/confirmed -> solid, 'l' likely -> dash, 'a' assumption -> long dash, 's' stated -> dense dash
 const CONF_DASH = {
   p: null,          // solid
-  s: '8,3',         // stated/direct: dense dash
   l: '6,5',         // likely: medium dash
   a: '4,7',         // assumption: sparse dash
   m: '2,5',         // mentioned: dotted
 };
-const CONF_LABEL = {p:'Доведено', s:'Прямо', l:'Вiрогiдно', a:'Припущення', m:'Згадується'};
+const CONF_LABEL = {p:'Пiдтверджено', l:'Вiрогiдно', a:'Припущення', m:'Згадується'};
 
 function getColor(d) {
   if(disabledNodes.has(d.id)) return '#2a2a2a';
