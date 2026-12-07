@@ -45,13 +45,13 @@ body{background:#0d1117;color:#c9d1d9;min-height:100vh}
 .matrix-table td.none{background:#0d1117;color:#21262d}
 #panel{position:absolute;right:0;top:0;bottom:0;width:290px;background:#0d1117f0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-left:1px solid #30363d;overflow-y:auto;display:none;padding:12px 16px 16px;z-index:20}
 #panel.show{display:block}
-#panel-header{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-bottom:8px}
+#panel-header{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:8px}
 #panel-minimize{background:none;border:none;color:#484f58;cursor:pointer;font-size:13px;padding:1px 4px;border-radius:3px;line-height:1;transition:all .15s}
 #panel-minimize:hover{color:#c9d1d9;background:#21262d}
 #panel-close{background:none;border:none;color:#484f58;cursor:pointer;font-size:18px;line-height:1;padding:0 2px;transition:color .15s}
 #panel-close:hover{color:#8b949e}
 #panel.minimized{width:34px;overflow:hidden;padding:8px 4px}
-#panel.minimized #panel-header{flex-direction:column;gap:8px;margin-bottom:0}
+#panel.minimized #panel-header{flex-direction:column;gap:8px;margin-bottom:0;justify-content:center;align-items:center}
 #panel.minimized #panel-minimize{font-size:11px}
 #pname{font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:8px;clear:both}
 .pbadges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
@@ -181,7 +181,7 @@ svg text{font-family:'Segoe UI',system-ui,sans-serif}
   </div>
   <div id="panel">
     <div id="panel-header">
-      <button id="panel-minimize" onclick="minimizePanel()" title="Згорнути (зберегти підсвітку)">&#10094;</button>
+      <button id="panel-minimize" onclick="minimizePanel()" title="Згорнути (зберегти підсвітку)">&#10095;</button>
       <button id="panel-close" onclick="closePanel()" title="Закрити та скинути вибір">&#215;</button>
     </div>
     <div id="panel-body">
@@ -217,8 +217,9 @@ svg text{font-family:'Segoe UI',system-ui,sans-serif}
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
 <script>
 const NODES = [
-  {id:'china',    name:'Китай (хім. прекурсори)',layer:0, type:'external', city:'КНР', desc:'Після заборони ЄС на експорт у 2022 - Китай став головним постачальником хімічних прекурсорів до РФ. Ключові потоки: бавовняний лінтер (прекурсор НЦ), толуол та ксилол для синтезу TNT, нітроцелюлоза (готова). Вартість імпорту хімікатів з КНР зросла на ~40% у 2022-2023. Санкцій немає; КНР офіційно не постачає озброєнь.', vol:'Багатомільярдний товарообіг хімікатів РФ-КНР (2022-2024)',sanc:[]},
+  {id:'china',    name:'Хім. прекурсори (КНР)',layer:0, type:'external', city:'КНР', desc:'Після заборони ЄС на експорт у 2022 - Китай став головним постачальником хімічних прекурсорів до РФ. Ключові потоки: бавовняний лінтер (прекурсор НЦ), толуол та ксилол для синтезу TNT, нітроцелюлоза (готова). Вартість імпорту хімікатів з КНР зросла на ~40% у 2022-2023. Санкцій немає; КНР офіційно не постачає озброєнь.', vol:'Багатомільярдний товарообіг хімікатів РФ-КНР (2022-2024)',sanc:[]},
   {id:'gas',      name:'Природний газ',        layer:0, type:'raw', city:'Газпром та ін.', desc:'Основна сировина для синтезу аміаку - прекурсора аміачної селітри та азотної кислоти (метод Габера-Боша).', vol:''},
+  {id:'oil',      name:'Нафта / нафтопереробка РФ', layer:0, type:'raw', city:'Роснєфть, Лукойл, Газпром нафта', desc:'Основне внутрішнє джерело толуолу. Ключові виробники: Газпром нафтохім Салават (Башкортостан), ТАІФ-НК / Нижньокамськнафтохім (Татарстан), Ангарська НХК (Іркутськ). РФ виробляє ~1,2-1,5 млн т/рік ароматики (BTX фракція). Не під санкціями як commodity.', vol:'~1,2-1,5 млн т/рік ароматики (оцінка)'},
   {id:'cotton',   name:'Бавовняний пульп (ЦА)',layer:0, type:'raw', city:'Узбекистан, Казахстан', desc:'Ключова сировина для нітроцелюлози ("гарматна бавовна"). ~85% узбецьких постачань до РФ контролює одна компанія. Після санкцій ЄС 2022 - РФ перейшла на імпорт нітроцелюлози з Китаю та Туреччини.', vol:'~700 тис. т нітроцелюлози/рік (оцінка)'},
   {id:'toluene',  name:'Толуол',               layer:0, type:'raw', city:'Нафтохімічні заводи РФ', desc:'Прекурсор для синтезу тротилу (TNT) шляхом нітрування сумішшю азотної та сірчаної кислот.', vol:''},
   {id:'urotropine',name:'Уротропін + HNO₃',   layer:2, type:'substance', city:'Хімічні підприємства РФ', desc:'Уротропін (гексаметилентетрамін) + азотна кислота = прекурсори для синтезу RDX (гексогену) методом Вулліха.', vol:''},
@@ -235,19 +236,19 @@ const NODES = [
   {id:'nc',       name:'Нітроцелюлоза',        layer:2, type:'substance', city:'', desc:'Основа бездимного пороху та ракетного палива. Після заборони ЄС на експорт (квітень 2022) - РФ переорієнтувалась на Китай та Туреччину. "Вони не можуть стріляти без бавовни" (PBS NewsHour).', vol:'~700 тис. т/рік (оцінка, частково імпорт)'},
 
   {id:'sverd',    name:'Завод ім. Свердлова',  layer:3, type:'explosives', city:'Дзержинськ, Нижегородська обл.', desc:'ЄДИНИЙ виробник RDX та HMX в РФ. Потужність: 6700-8000 т/рік. 5000 робітників. Під санкціями EU, UK, US, AU, CA, UA. Уражений БПЛА у 2024, 2025. Будує новий цех у Сибіру для диверсифікації.', vol:'6700-8000 т RDX+HMX/рік',sanc:['EU','UK','US','AU','CA','UA']},
-  {id:'kazan',    name:'Казанський пороховий', layer:4, type:'explosives', city:'Казань, Татарстан', desc:'Один з ключових підприємств ВПК РФ (200+ років). Виробляє: нітроцелюлозу, бездимний порох, метальні заряди (23-30 мм арт.), пускові заряди RPG-26/27/29. Отримує бавовняний пульп з ЦА.', vol:'',sanc:['US','UA']},
+  {id:'kazan',    name:'Казанський пороховий', layer:3, type:'explosives', city:'Казань, Татарстан', desc:'Один з ключових підприємств ВПК РФ (200+ років). Виробляє: нітроцелюлозу, бездимний порох, метальні заряди (23-30 мм арт.), пускові заряди RPG-26/27/29. Отримує бавовняний пульп з ЦА.', vol:'',sanc:['US','UA']},
   {id:'perm',     name:'Пермський пороховий',  layer:3, type:'explosives', city:'Перм', desc:'Виробляє балістит та артилерійський порох. Отримував бавовняний пульп з Узбекистану (з 2022 через приватних посередників для обходу санкцій).', vol:'',sanc:['US','UA']},
-  {id:'tambov',   name:'Тамбовський пороховий',layer:4, type:'explosives', city:'Тамбов', desc:'Виробляє метальні заряди та порох. Отримував бавовняну целюлозу з ЦА через посередників. Прямі поставки з Fergana Chemical Plant (Узбекистан) зафіксовані.', vol:'',sanc:['US']},
+  {id:'tambov',   name:'Тамбовський пороховий',layer:3, type:'explosives', city:'Тамбов', desc:'Виробляє метальні заряди та порох. Отримував бавовняну целюлозу з ЦА через посередників. Прямі поставки з Fergana Chemical Plant (Узбекистан) зафіксовані.', vol:'',sanc:['US']},
   {id:'aleksin',  name:'Алексинський хімкомбінат',layer:3, type:'explosives', city:'Алексін, Тульська обл.', desc:'Федеральне казенне підприємство. Виробляє вибухові речовини. Під санкціями США та Канади.', vol:'',sanc:['US','CA']},
-  {id:'biysk',    name:'Бійський олеумний завод (БОЗ)',layer:4, type:'explosives', city:'Бійськ, Алтайський край', desc:'Дочірнє підприємство Заводу ім. Свердлова. Виробляє TNT та HMX (октоген). Будує нові лінії для RDX у Сибіру - диверсифікація від головного заводу у Дзержинську. Отримував обладнання Siemens через китайських посередників, обходячи санкції (Reuters, серп. 2025). Під санкціями US та EU.', vol:'TNT + HMX; нові лінії RDX у будівництві (2025-2026)',sanc:['US','EU']},
+  {id:'biysk',    name:'Бійський олеумний завод (БОЗ)',layer:3, type:'explosives', city:'Бійськ, Алтайський край', desc:'Дочірнє підприємство Заводу ім. Свердлова. Виробляє TNT та HMX (октоген). Будує нові лінії для RDX у Сибіру - диверсифікація від головного заводу у Дзержинську. Отримував обладнання Siemens через китайських посередників, обходячи санкції (Reuters, серп. 2025). Під санкціями US та EU.', vol:'TNT + HMX; нові лінії RDX у будівництві (2025-2026)',sanc:['US','EU']},
   {id:'promsintez',name:'Промсинтез (Чапаєвськ)',  layer:3, type:'explosives', city:'Чапаєвськ, Самарська обл.', desc:'АТ "Промсинтез" - один з провідних виробників промислових вибухових речовин РФ та СНД. Виробляє: аміонал, амоніт, граніліт (аміачна селітра + алюміній). Уражений ударом БПЛА СБУ у квітні 2025. Уражений ракетою "Фламінго" у березні 2026 (вторинні детонації). Під санкціями EU.', vol:'Аміонал, амоніт, граніліт для ВПК та промисловості',sanc:['EU']},
   {id:'bryansk',  name:'Брянський хімічний завод', layer:3, type:'explosives', city:'Брянськ', desc:'Виробляє авіаційні ракети та вибухові речовини. Збирає та ремонтує боєприпаси для Уран, Град та Торнадо РСЗВ. В санкційному списку ГУР України. Критичний вузол постачання для реактивної артилерії.', vol:'Ракети + боєприпаси для Град/Торнадо/Уран',sanc:['UA']},
   {id:'spetschem', name:'АТ "Спецхімія"',         layer:3, type:'explosives', city:'Москва (управляюча компанія)', desc:'⚠️ САНКЦІЙНА ПРОГАЛИНА: Спецхімія - керуюча компанія для 11+ заводів вибухових речовин РФ. Замовляла десятки тисяч тонн азотної кислоти та азотно-сірчанокислої суміші у НЕСАНКЦІЙНИХ дочірніх підприємств ЄвроХім та Уралхім (Bloomberg). ЄС ввів санкції у червні 2024. До того - пряме "вікно" між добривними та вибуховими підприємствами.', vol:'Координує постачання хімікатів для 11+ заводів ВПК',sanc:['EU']},
   {id:'iskra',    name:'НМЗ "Іскра" (Новосибірськ)',layer:3, type:'explosives', city:'Новосибірськ', desc:'Новосибірський механічний завод "Іскра" - виробляє ініціюючі вибухові речовини та детонатори для всіх типів боєприпасів. Детонатори критичні для снарядів, ракет та авіабомб. В санкційному списку ГУР України.', vol:'Детонатори та ініціюючі системи для боєприпасів',sanc:['UA']},
   {id:'avangard', name:'ФКП "Авангард" (Сафоново)',layer:3, type:'explosives', city:'Сафоново, Смоленська обл.', desc:'Федеральне казенне підприємство "Авангард" - виробляє піротехнічні засоби, підривники та запали для широкого спектру боєприпасів. Забезпечує підривниками снаряди, авіабомби та ракети. Під санкціями США.', vol:'Підривники та запали для арт. снарядів, бомб, ракет',sanc:['US']},
-  {id:'redkino',  name:'Редкінський дослідний завод',layer:4, type:'explosives', city:'Редкіно, Тверська обл.', desc:'Виробляє "Децилін-М" - компонент рідкого ракетного палива для крилатих ракет Х-55 та Х-101 (турбореактивні двигуни). Також: похідні фероцену (каталізатори горіння для твердого палива), спеціальні присадки до авіакеросину та дизелю. Є "важливою ланкою у створенні крилатих ракет" (СБУ). Під санкціями США, Великої Британії та ін. Атакований БПЛА СБУ: вересень 2023, червень 2024 (двічі), лютий 2026, жовтень 2026.', vol:'Компоненти "Децилін-М" для Х-55/Х-101; каталізатори твердого палива',sanc:['US','UK']},
-  {id:'dprk',     name:'КНДР (готові боєприпаси)', layer:4, type:'external', city:'Північна Корея', desc:'⚡ ПАРАЛЕЛЬНИЙ ЛАНЦЮГ: У 2024 році 52% вибухових речовин, відвантажених до арсеналів РФ, надійшло з КНДР (KSE, липень 2025). ~1+ млн 152-мм снарядів поставлено. КНДР повністю обходить весь хімічний/вибуховий ланцюг РФ - готові снаряди напряму на фронт. В обмін РФ надає ракетні технології та нафту. Під санкціями ООН, US, EU, UK, UA.', vol:'52% вибухівки в арсенали РФ у 2024; ~1+ млн снарядів',sanc:['UN','US','EU','UK','UA']},
-  {id:'iran',     name:'Іран (компоненти Shahed)', layer:4, type:'external', city:'Іран', desc:'Іран постачає компоненти та технологію для безпілотників-камікадзе Shahed-131/136. Виробництво Shahed частково локалізоване в РФ (ОЕЗ "Алабуга", Татарстан). Угода про передачу технологій балістичної ракети Fateh-110. РФ здійснила понад 5000 ударів дронами Shahed. Під санкціями США, ЄС, Великої Британії та UA.', vol:'5000+ ударів Shahed; локальне виробництво в Алабузі',sanc:['US','EU','UK','UA']},
+  {id:'redkino',  name:'Редкінський дослідний завод',layer:3, type:'explosives', city:'Редкіно, Тверська обл.', desc:'Виробляє "Децилін-М" - компонент рідкого ракетного палива для крилатих ракет Х-55 та Х-101 (турбореактивні двигуни). Також: похідні фероцену (каталізатори горіння для твердого палива), спеціальні присадки до авіакеросину та дизелю. Є "важливою ланкою у створенні крилатих ракет" (СБУ). Під санкціями США, Великої Британії та ін. Атакований БПЛА СБУ: вересень 2023, червень 2024 (двічі), лютий 2026, жовтень 2026.', vol:'Компоненти "Децилін-М" для Х-55/Х-101; каталізатори твердого палива',sanc:['US','UK']},
+  {id:'dprk',     name:'Готові боєприпаси (КНДР)', layer:0, type:'external', city:'Північна Корея', desc:'⚡ ПАРАЛЕЛЬНИЙ ЛАНЦЮГ: У 2024 році 52% вибухових речовин, відвантажених до арсеналів РФ, надійшло з КНДР (KSE, липень 2025). ~1+ млн 152-мм снарядів поставлено. КНДР повністю обходить весь хімічний/вибуховий ланцюг РФ - готові снаряди напряму на фронт. В обмін РФ надає ракетні технології та нафту. Під санкціями ООН, US, EU, UK, UA.', vol:'52% вибухівки в арсенали РФ у 2024; ~1+ млн снарядів',sanc:['UN','US','EU','UK','UA']},
+  {id:'iran',     name:'Компоненти Shahed (Іран)', layer:0, type:'external', city:'Іран', desc:'Іран постачає компоненти та технологію для безпілотників-камікадзе Shahed-131/136. Виробництво Shahed частково локалізоване в РФ (ОЕЗ "Алабуга", Татарстан). Угода про передачу технологій балістичної ракети Fateh-110. РФ здійснила понад 5000 ударів дронами Shahed. Під санкціями США, ЄС, Великої Британії та UA.', vol:'5000+ ударів Shahed; локальне виробництво в Алабузі',sanc:['US','EU','UK','UA']},
 
   // --- Layer 4: Weapon assembly plants + external parallel suppliers ---
   {id:'splav',      name:'НВО "Сплав" (Тула)',              layer:4, type:'assembly',  city:'Тула', desc:'НВО "Сплав" ім. О.М. Гаддукевича - головний проектувальник і виробник снарядів РСЗВ в РФ. Виробляє ракети для Град (Р-122, 9М22У), Ураган (9М27К), Смерч (9М55К), Торнадо-Г/С. Щороку - мільйони ракет РСЗВ. Під санкціями US, EU, UK, UA.', vol:'Мільйони снарядів РСЗВ/рік (Град + Смерч + Ураган)',sanc:['US','EU','UK','UA']},
@@ -289,10 +290,10 @@ const NODES = [
 
   // === ГІЛКА БПЛА ===
   // Layer 0: сировина для БПЛА
-  {id:'composites', name:'Вуглепластик / склопластик', layer:1, type:'raw', city:'КНР / внутрішній ринок РФ', desc:'Вуглецеве та скляне волокно - основний матеріал корпусів ударних БПЛА (Герань-2, Ланцет, Орлан-10). Росія імпортує ~90% вуглеволокна з КНР та Японії. Після санкцій ЄС 2022 - практично весь потік через КНР. Вуглепластиковий корпус Герань-2 ідентичний іранському Shahed-136.', vol:'',sanc:[]},
+  {id:'composites', name:'Вуглепластик / склопластик', layer:0, type:'raw', city:'КНР / внутрішній ринок РФ', desc:'Вуглецеве та скляне волокно - основний матеріал корпусів ударних БПЛА (Герань-2, Ланцет, Орлан-10). Росія імпортує ~90% вуглеволокна з КНР та Японії. Після санкцій ЄС 2022 - практично весь потік через КНР. Вуглепластиковий корпус Герань-2 ідентичний іранському Shahed-136.', vol:'',sanc:[]},
 
   // Layer 2: компоненти БПЛА (рівень "речовин" - паралельна гілка)
-  {id:'electro_cn', name:'Електронні компоненти (КНР)', layer:2, type:'external', city:'КНР - Dahua, DJI, STM, Espressif та ін.', desc:'Автопілоти, IMU-сенсори, GPS/ГЛОНАСС-приймачі, камери, відеопередавачі, мікроконтролери (STM32 з КНР). За даними аналізу уламків Герань-2 та Ланцет - 60-80% електронних компонентів китайського виробництва. КНР офіційно не постачає БПЛА у зону конфлікту, але компоненти йдуть через посередників. Не під санкціями.', vol:'60-80% електроніки БПЛА РФ - китайського виробництва',sanc:[]},
+  {id:'electro_cn', name:'Електронні компоненти (КНР)', layer:0, type:'external', city:'КНР - Dahua, DJI, STM, Espressif та ін.', desc:'Автопілоти, IMU-сенсори, GPS/ГЛОНАСС-приймачі, камери, відеопередавачі, мікроконтролери (STM32 з КНР). За даними аналізу уламків Герань-2 та Ланцет - 60-80% електронних компонентів китайського виробництва. КНР офіційно не постачає БПЛА у зону конфлікту, але компоненти йдуть через посередників. Не під санкціями.', vol:'60-80% електроніки БПЛА РФ - китайського виробництва',sanc:[]},
 
   // Layer 4: збирачі БПЛА
   {id:'zala_aero', name:'ZALA Aero (Концерн Калашніков)', layer:4, type:'assembly', city:'Іжевськ, Удмуртія', desc:'ZALA Aero Group - дочірня компанія концерну Калашніков. Виробляє: Ланцет-1 та Ланцет-3 (барражуючі боєприпаси); Орлан-10 та Орлан-30 (розвідники). Ланцет-3 - найбільш масово застосовуваний барражуючий боєприпас у конфлікті проти України. Орлан-10 - головна розвідувальна платформа РФ, що коректує артилерійський вогонь. Під санкціями США, ЄС, Великої Британії та UA.', vol:'Ланцет-1/3 (тисячі/рік), Орлан-10/30 (сотні/рік)',sanc:['US','EU','UK','UA']},
@@ -367,7 +368,8 @@ const LINKS = [
   {source:'bryansk',  target:'motovilikha', value:5},
   // Китай: прекурсори (layer 0 -> layer 2)
   {source:'china',    target:'nc',          value:18, conf:'s', sub:'НЦ з КНР', cat:'cel'},
-  {source:'china',    target:'toluene',     value:8,  conf:'l', sub:'Толуол з КНР', cat:'ex'},
+  {source:'oil',      target:'toluene',     value:25, conf:'p', sub:'Нафтопереробка -> Толуол', cat:'ex'},
+  {source:'china',    target:'toluene',     value:5,  conf:'l', sub:'Толуол з КНР (доп.)', cat:'ex'},
   // Авангард: підривники -> збирачі всіх типів
   {source:'tnt',      target:'avangard',    value:5},
   {source:'an',       target:'avangard',    value:5},
@@ -639,13 +641,55 @@ function buildChart() {
     .nodePadding(10)
     .extent([[pad.left, pad.top],[W - pad.right, H - pad.bottom]]);
 
-  const nodes = NODES.map(d => Object.assign({}, d));
+  // Preserve our custom layer before D3 overwrites it
+  const nodes = NODES.map(d => Object.assign({}, d, {customLayer: d.layer}));
   const links = LINKS.map(d => Object.assign({}, d));
 
   const {nodes: sNodes, links: sLinks} = sankey({
     nodes: nodes,
     links: links
   });
+
+  // D3 Sankey ignores our layer field for column placement.
+  // sankey.update() only recomputes link breadths, NOT node y-positions.
+  // Fix: manually assign ALL node positions (x0,x1,y0,y1) then call update() for links.
+  const maxCL = Math.max(...NODES.map(d => d.layer));
+  const extL = pad.left, extR = W - pad.right;
+  const extT = pad.top,  extB = H - pad.bottom;
+  const nodeW = 18, nodePad = 10;
+  const kx = (extR - extL - nodeW) / maxCL;
+
+  // Group sNodes by customLayer
+  const colGroups = {};
+  sNodes.forEach(n => {
+    const cl = n.customLayer;
+    if (!colGroups[cl]) colGroups[cl] = [];
+    colGroups[cl].push(n);
+  });
+
+  // For each column: set x, then stack nodes vertically (preserve D3 y-ordering)
+  Object.entries(colGroups).forEach(([clStr, grp]) => {
+    const cl = +clStr;
+    const x0col = extL + cl * kx;
+    grp.sort((a, b) => a.y0 - b.y0); // keep D3's vertical order within column
+    const availH = extB - extT;
+    const rawH = grp.reduce((s, n) => s + (n.y1 - n.y0), 0);
+    const totalPad = (grp.length - 1) * nodePad;
+    // Scale node heights down if they don't fit
+    const scale = rawH + totalPad > availH ? (availH - totalPad) / rawH : 1;
+    const scaledH = rawH * scale;
+    // Center the group vertically
+    let y = extT + Math.max(0, (availH - scaledH - totalPad) / 2);
+    grp.forEach(n => {
+      const h = (n.y1 - n.y0) * scale;
+      n.x0 = x0col; n.x1 = x0col + nodeW;
+      n.y0 = y;     n.y1 = y + h;
+      y += h + nodePad;
+    });
+  });
+
+  // Recompute link attachment points based on new node positions
+  sankey.update({nodes: sNodes, links: sLinks});
 
   const nodeById = {};
   sNodes.forEach(n => nodeById[n.id] = n);
@@ -656,8 +700,8 @@ function buildChart() {
   // Layer label positions (compute from node x positions by layer)
   const layerX = {};
   sNodes.forEach(n => {
-    if(layerX[n.layer] === undefined) layerX[n.layer] = [];
-    layerX[n.layer].push(n.x0);
+    if(layerX[n.customLayer] === undefined) layerX[n.customLayer] = [];
+    layerX[n.customLayer].push(n.x0);
   });
   Object.keys(layerX).forEach(l => {
     const xs = layerX[l];
@@ -871,7 +915,8 @@ function showPanel(d) {
   panel.classList.add('show');
   panel.classList.remove('minimized');
   document.getElementById('panel-body').style.display = '';
-  document.getElementById('panel-minimize').textContent = '❮';
+  document.getElementById('panel-minimize').textContent = '❯';
+  updateScenarioPanelPosition();
 
   document.getElementById('pname').textContent = d.name;
 
@@ -1086,6 +1131,14 @@ function resetAll() {
 // Close panel but KEEP chain highlights active
 function closePanel() {
   document.getElementById('panel').classList.remove('show','minimized');
+  updateScenarioPanelPosition();
+}
+
+function updateScenarioPanelPosition() {
+  const panel = document.getElementById('panel');
+  const sp = document.getElementById('scenario-panel');
+  const panelOpen = panel.classList.contains('show') && !panel.classList.contains('minimized');
+  sp.style.right = panelOpen ? '306px' : '16px';
 }
 
 // Minimize panel to a thin strip - keeps highlights AND panel reopenable
@@ -1093,8 +1146,9 @@ function minimizePanel() {
   const panel = document.getElementById('panel');
   const body = document.getElementById('panel-body');
   const isMin = panel.classList.toggle('minimized');
-  document.getElementById('panel-minimize').textContent = isMin ? '❯' : '❮';
+  document.getElementById('panel-minimize').textContent = isMin ? '❮' : '❯';
   body.style.display = isMin ? 'none' : '';
+  updateScenarioPanelPosition();
 }
 
 function setFilter(type, btn) {
