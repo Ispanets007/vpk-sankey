@@ -413,7 +413,7 @@ function buildChart() {
     .attr('height', H);
   svg.selectAll('*').remove();
 
-  const pad = {top:30, right:160, bottom:40, left:10};
+  const pad = {top:30, right:185, bottom:40, left:10};
   const iW = W - pad.left - pad.right;
   const iH = H - pad.top - pad.bottom;
 
