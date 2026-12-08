@@ -17,7 +17,7 @@ const NODES = [
   {id:'tnt',      name:'TNT / Тротил',         layer:2, type:'substance', city:'', desc:'Стандартна військова вибухівка. Нітрування толуолу HNO₃+H₂SO₄. Використовується для спорядження снарядів та як основа для сумішей (аматол = АС+TNT 60/40).', vol:'Виробляється на кількох заводах РФ'},
   {id:'nc',       name:'Нітроцелюлоза',        layer:2, type:'substance', city:'', desc:'Основа бездимного пороху та ракетного палива. Після заборони ЄС на експорт (квітень 2022) - РФ переорієнтувалась на Китай та Туреччину. "Вони не можуть стріляти без бавовни" (PBS NewsHour).', vol:'~700 тис. т/рік (оцінка, частково імпорт)'},
 
-  {id:'sverd',    name:'Завод ім. Свердлова',  layer:3, type:'explosives', city:'Дзержинськ, Нижегородська обл.', desc:'ЄДИНИЙ виробник RDX та HMX в РФ. Потужність: 6700-8000 т/рік. 5000 робітників. Під санкціями EU, UK, US, AU, CA, UA. Уражений БПЛА у 2024, 2025. Будує новий цех у Сибіру для диверсифікації.', vol:'6700-8000 т RDX+HMX/рік',sanc:['EU','UK','US','AU','CA','UA']},
+  {id:'sverd',    name:'Завод ім. Свердлова',  layer:3, type:'explosives', city:'Дзержинськ, Нижегородська обл.', desc:'ЄДИНИЙ виробник RDX та HMX в РФ. Потужність: 6700-8000 т/рік. 5000 робітників. Під санкціями EU, UK, US, AU, CA, UA. Уражений БПЛА у 2024, 2025. Остання атака: 04.12.2026. Будує новий цех у Сибіру для диверсифікації.', vol:'6700-8000 т RDX+HMX/рік',sanc:['EU','UK','US','AU','CA','UA']},
   {id:'kazan',    name:'Казанський пороховий', layer:3, type:'explosives', city:'Казань, Татарстан', desc:'Один з ключових підприємств ВПК РФ (200+ років). Виробляє: нітроцелюлозу, бездимний порох, метальні заряди (23-30 мм арт.), пускові заряди RPG-26/27/29. Отримує бавовняний пульп з ЦА.', vol:'',sanc:['US','UA']},
   {id:'perm',     name:'Пермський пороховий',  layer:3, type:'explosives', city:'Перм', desc:'Виробляє балістит та артилерійський порох. Отримував бавовняний пульп з Узбекистану (з 2022 через приватних посередників для обходу санкцій).', vol:'',sanc:['US','UA']},
   {id:'tambov',   name:'Тамбовський пороховий',layer:3, type:'explosives', city:'Тамбов', desc:'Виробляє метальні заряди та порох. Отримував бавовняну целюлозу з ЦА через посередників. Прямі поставки з Fergana Chemical Plant (Узбекистан) зафіксовані.', vol:'',sanc:['US']},
@@ -1387,12 +1387,13 @@ function buildMatrixView() {
 
   const hdr = document.createElement('div');
   hdr.style.cssText = 'margin-bottom:16px';
-  hdr.innerHTML = '<h2 style="font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:4px">Матриця залежностей: пiдприємства x типи зброї</h2>'
+  hdr.innerHTML = '<h2 style="font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:4px">Матриця залежностей: елементи x типи зброї</h2>'
     + '<p style="font-size:11px;color:#6e7681"><span style="color:#ff7b72">&#9632;</span> Єдине джерело &nbsp; <span style="color:#3fb950">&#9632;</span> Одне з кiлькох &nbsp; <span style="color:#21262d">&#9632;</span> Немає зв\'язку</p>';
   container.appendChild(hdr);
 
   const weapons = ['arty','rockets','bombs','mlrs','ballistic','uav_kamikaze','uav_loitering','uav_recon'];
   const weaponLabels = {arty:'Арт.',rockets:'Ракети',bombs:'Авiабомби',mlrs:'РСЗВ',ballistic:'Балiстика',uav_kamikaze:'Герань',uav_loitering:'Ланцет',uav_recon:'Орлан'};
+  const totalCols = weapons.length + 2; // name + weapons + sanctions
 
   // Only show non-weapon, non-raw nodes that have downstream weapon connections
   const targetNodes = NODES.filter(n => n.layer >= 1 && n.layer <= 4);
@@ -1421,21 +1422,29 @@ function buildMatrixView() {
   const table = document.createElement('table');
   table.className = 'matrix-table';
 
-  // Header row
-  let headerHtml = '<thead><tr><th style="text-align:left;min-width:120px">Пiдприємство</th>';
+  // Header row - neutral column name
+  let headerHtml = '<thead><tr><th style="text-align:left;min-width:120px">Назва</th>';
   weapons.forEach(w => { headerHtml += `<th>${weaponLabels[w]}</th>`; });
   headerHtml += '<th>Санкцiї</th></tr></thead>';
   table.innerHTML = headerHtml;
 
   const tbody = document.createElement('tbody');
-  targetNodes.forEach(n => {
-    // Check which weapons this node feeds
+
+  // Helper: add a section divider row
+  function addSectionHeader(label) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="${totalCols}" style="background:#1c2130;color:#8b949e;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;padding:6px 8px;border-top:1px solid #30363d;border-bottom:1px solid #30363d;">${label}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  // Helper: build and append a data row for a node
+  function addNodeRow(n) {
     const feeds = weapons.filter(w => weaponChains[w].has(n.id));
     if(feeds.length === 0) return; // skip non-connected nodes
 
     const tr = document.createElement('tr');
     const isNodeSanc = isSanctioned(n);
-    let rowHtml = `<td style="text-align:left;color:${isNodeSanc?'#fb923c':'#c9d1d9'};cursor:pointer" onclick="jumpToNode('${n.id}')">${isNodeSanc?'🔴 ':''}${n.name}</td>`;
+    let rowHtml = `<td style="text-align:left;color:${isNodeSanc?'#fb923c':'#c9d1d9'};cursor:pointer" onclick="jumpToNode('${n.id}')">${isNodeSanc?'&#128308; ':''}${n.name}</td>`;
 
     weapons.forEach(w => {
       if(!weaponChains[w].has(n.id)) {
@@ -1459,7 +1468,22 @@ function buildMatrixView() {
 
     tr.innerHTML = rowHtml;
     tbody.appendChild(tr);
-  });
+  }
+
+  // Section 1: Речовини (chemical substances)
+  const substanceNodes = targetNodes.filter(n => n.type === 'substance');
+  if(substanceNodes.length) {
+    addSectionHeader('Речовини');
+    substanceNodes.forEach(addNodeRow);
+  }
+
+  // Section 2: Пiдприємства (all non-substance nodes: producer, explosives, assembly, external)
+  const factoryNodes = targetNodes.filter(n => n.type !== 'substance');
+  if(factoryNodes.length) {
+    addSectionHeader('Пiдприємства');
+    factoryNodes.forEach(addNodeRow);
+  }
+
   table.appendChild(tbody);
   container.appendChild(table);
 }
